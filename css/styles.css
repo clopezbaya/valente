@@ -122,31 +122,50 @@ button {
   gap: 6px 10px;
 }
 
-.ann-sep {
-  opacity: 0.45;
-}
-
 .ann-link {
-  color: #FB923C;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #25D366;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.30);
+  transition: background var(--transition), transform var(--transition);
 }
 
 .ann-link:hover {
-  color: var(--white);
+  background: #1EBE5D;
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .main-nav .nav-wa-link {
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #25D366;
+  color: #FFFFFF;
   font-weight: 600;
+  font-size: 0.8rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.28);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
-@media (max-width: 760px) {
-  .ann-sep {
-    display: none;
-  }
+.main-nav .nav-wa-link::after {
+  display: none;
+}
+
+.main-nav .nav-wa-link:hover {
+  background: #1EBE5D;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.36);
 }
 
 /* ---------- Header ---------- */
@@ -1760,21 +1779,22 @@ button {
   right: 22px;
   bottom: 22px;
   z-index: 35;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--white);
+  background: #25D366;
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 28px rgba(234, 88, 12, 0.38);
-  transition: transform var(--transition), background var(--transition);
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.42);
+  transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
 }
 
 .wa-float:hover {
-  transform: scale(1.07);
-  background: var(--navy);
+  transform: scale(1.08);
+  background: #1EBE5D;
+  box-shadow: 0 16px 34px rgba(37, 211, 102, 0.52);
 }
 
 /* ---------- Responsive ---------- */
