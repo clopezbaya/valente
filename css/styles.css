@@ -115,6 +115,38 @@ button {
   border-bottom: 2px solid var(--accent);
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.ann-sep {
+  opacity: 0.45;
+}
+
+.ann-link {
+  color: #FB923C;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition);
+}
+
+.ann-link:hover {
+  color: var(--white);
+}
+
+.main-nav .nav-wa-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .ann-sep {
+    display: none;
+  }
 }
 
 /* ---------- Header ---------- */

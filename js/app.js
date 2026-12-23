@@ -73,18 +73,23 @@
 
   // --- Aplicar configuración general ---
   function initConfigUI() {
-    const ann = document.getElementById("announcementBar");
-    if (ann && cfg.announcement) ann.textContent = cfg.announcement;
+    const annText = document.getElementById("announcementText");
+    if (annText && cfg.announcement) annText.textContent = cfg.announcement;
 
     const footerWa = document.getElementById("footerWhatsapp");
     const floatWa = document.getElementById("waFloatBtn");
+    const annWa = document.getElementById("announcementWa");
+    const navWa = document.getElementById("navContactWa");
     const greeting = `Hola ${cfg.brandName || "Valente Parfums"}, quiero consultar por sus perfumes originales y decants.`;
+    const waLink = waUrl(greeting);
     if (footerWa) {
-      footerWa.href = waUrl(greeting);
+      footerWa.href = waLink;
       const localDigits = String(cfg.whatsappNumber || "").replace(/^591/, "");
       footerWa.textContent = `WhatsApp +591 ${localDigits}`;
     }
-    if (floatWa) floatWa.href = waUrl(greeting);
+    if (floatWa) floatWa.href = waLink;
+    if (annWa) annWa.href = waLink;
+    if (navWa) navWa.href = waLink;
 
     const footerIg = document.getElementById("footerInstagram");
     if (footerIg) {
