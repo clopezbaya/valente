@@ -1778,23 +1778,75 @@ button {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: 35;
-  width: 58px;
-  height: 58px;
+  z-index: 55;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: #25D366;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.42);
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.45);
   transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.wa-float::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 211, 102, 0.55);
+  animation: waPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes waPulse {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  75% { transform: scale(1.28); opacity: 0; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+.wa-tooltip {
+  position: absolute;
+  right: 72px;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(9, 18, 31, 0.25);
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.wa-float:hover .wa-tooltip {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .wa-float:hover {
   transform: scale(1.08);
   background: #1EBE5D;
-  box-shadow: 0 16px 34px rgba(37, 211, 102, 0.52);
+  box-shadow: 0 16px 34px rgba(37, 211, 102, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-float::before {
+    animation: none;
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .wa-tooltip {
+    display: none;
+  }
 }
 
 /* ---------- Responsive ---------- */
