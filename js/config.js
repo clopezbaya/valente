@@ -12,18 +12,20 @@ window.VALENTE_CONFIG = {
   currencySymbol: "Bs",
   // Posición: "prefix" -> "Bs 430" | "suffix" -> "430 Bs"
   currencyPosition: "suffix",
-  // Ciudad y país para entregas / envíos
-  location: "Cochabamba, Bolivia",
+  // Ciudad y cobertura para entregas / envíos
+  location: "Cochabamba · Envíos a nivel nacional",
+  // Activa o desactiva la nieve/pompas navideñas de fondo (cambia a false después de fiestas)
+  holidaySnow: true,
   // Usuario de Instagram sin @ (déjalo vacío "" si aún no lo creas)
   instagramHandle: "valenteparfums",
   // Texto del banner superior
-  announcement: "Perfumes 100% originales · Stock inmediato en Cochabamba · Más fragancias en camino",
+  announcement: "Perfumes 100% originales · Entregas en Cochabamba y envíos a nivel nacional",
   // Líneas próximas a ingresar
   upcoming: {
     eyebrow: "Variedad en crecimiento",
     title: "Próximamente más fragancias",
     description:
-      "Trabajamos con variedad de perfumes originales árabes, de diseñador y decants. Mientras llegan nuestros próximos ingresos a Cochabamba, estas son nuestras dos referencias disponibles para entrega inmediata.",
+      "Trabajamos con variedad de perfumes originales árabes, de diseñador y decants. Mientras llegan nuestros próximos ingresos con entrega en Cochabamba y envíos a todo el país, estas dos referencias están listas para envío inmediato.",
     tags: ["Perfumería árabe", "Diseñador", "Nicho", "Sellados & Decants", "Pedidos por encargo"],
   },
   // Dúo Día & Noche (puedes bajar estos precios cuando quieras ofrecer descuento combo)

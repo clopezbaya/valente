@@ -100,8 +100,8 @@
     if (locEl && cfg.location) locEl.textContent = cfg.location;
 
     const faqDel = document.getElementById("faqDelivery");
-    if (faqDel && cfg.location) {
-      faqDel.textContent = `Realizamos entregas en ${cfg.location} y coordinamos envíos directamente por WhatsApp según tu zona.`;
+    if (faqDel) {
+      faqDel.textContent = "Realizamos entregas personales en Cochabamba y envíos a nivel nacional a toda Bolivia. Coordinamos el método y costo directamente por WhatsApp.";
     }
   }
 
@@ -175,8 +175,8 @@
         return `
           <article class="product-card" data-id="${escapeHtml(p.id)}">
             <div class="product-media">
-              <div class="product-fallback" style="background: ${p.theme?.gradient || "#1E1916"}">
-                <img src="assets/brand/monograma-vp-marfil-oro.svg" alt="" class="fallback-monogram" />
+              <div class="product-fallback" style="background: ${p.theme?.gradient || "#0F1B2D"}">
+                <img src="assets/brand/monograma-vp-blanco-naranja.svg" alt="" class="fallback-monogram" />
                 <span class="fallback-house">${escapeHtml(p.house)}</span>
                 <div class="fallback-name">${escapeHtml(p.name)}</div>
                 <span class="fallback-conc">${escapeHtml(p.concentration)}</span>
@@ -316,7 +316,7 @@
           )
           .join("")}
       </div>
-      <button type="button" class="btn btn-gold" id="addDuoBtn">
+      <button type="button" class="btn btn-accent" id="addDuoBtn">
         Agregar ${escapeHtml(duo.title)} (${escapeHtml(active.label)})
       </button>
     `;
@@ -355,7 +355,7 @@
       <p class="eyebrow">${escapeHtml(p.house)} · ${escapeHtml(p.line || "")}</p>
       <h3 class="modal-title" id="modalTitle">${escapeHtml(p.name)}</h3>
       <p class="modal-sub">${escapeHtml(p.concentration)} · ${escapeHtml(p.gender || "")}</p>
-      <p style="font-size:0.93rem;color:var(--espresso-soft);">${escapeHtml(p.shortDesc)}</p>
+      <p style="font-size:0.93rem;color:var(--navy-soft);">${escapeHtml(p.shortDesc)}</p>
 
       <div class="pyramid">
         <div class="pyramid-row">
@@ -522,7 +522,7 @@
       ...bag.map((i) => `• ${i.qty}× ${i.title} — ${i.variant} (${formatPrice(i.price * i.qty)})`),
       "",
       `Total estimado: ${formatPrice(totalPrice)}`,
-      cfg.location ? `Ciudad: ${cfg.location}` : "",
+      "Entrega/envío: (Cochabamba o envío nacional — indicar ciudad)",
       "",
       "¿Me confirman disponibilidad, pago y entrega?",
     ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== ""));
@@ -568,6 +568,109 @@
     }, { passive: true });
   }
 
+  // --- Nieve / pompas navideñas suaves (canvas ligero, se controla con config.holidaySnow) ---
+  function initHolidaySnow() {
+    const canvas = document.getElementById("snowCanvas");
+    if (!canvas || cfg.holidaySnow === false) {
+      if (canvas) canvas.style.display = "none";
+      return;
+    }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      canvas.style.display = "none";
+      return;
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = 0;
+    let h = 0;
+    let particles = [];
+    let rafId = null;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Cantidad adaptada a pantalla (ligera en móvil)
+      const count = w < 700 ? 34 : 58;
+      particles = Array.from({ length: count }, () => createParticle(true));
+    }
+
+    function createParticle(randomY) {
+      // Mezcla elegante: 70% copos suaves de nieve + 30% pompas translúcidas con brillo
+      const isBubble = Math.random() < 0.30;
+      return {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : -20,
+        r: isBubble ? 5 + Math.random() * 9 : 1.6 + Math.random() * 3.2,
+        speedY: isBubble ? 0.38 + Math.random() * 0.55 : 0.65 + Math.random() * 1.15,
+        swayAmp: 0.3 + Math.random() * 0.9,
+        swaySpeed: 0.008 + Math.random() * 0.015,
+        phase: Math.random() * Math.PI * 2,
+        alpha: isBubble ? 0.16 + Math.random() * 0.16 : 0.42 + Math.random() * 0.38,
+        isBubble,
+        // Alterna blanco nieve y celeste hielo muy sutil para que se vea tanto sobre fondo claro como azul marino
+        tint: Math.random() < 0.55 ? "255, 255, 255" : "180, 206, 232",
+      };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += p.swaySpeed;
+        p.y += p.speedY;
+        p.x += Math.sin(p.phase) * p.swayAmp;
+
+        if (p.y - p.r > h) {
+          particles[i] = createParticle(false);
+          continue;
+        }
+        if (p.x < -p.r - 10) p.x = w + p.r;
+        if (p.x > w + p.r + 10) p.x = -p.r;
+
+        if (p.isBubble) {
+          // Pompa/esfera translúcida con borde nítido + micro brillo
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.tint}, ${(p.alpha * 0.45).toFixed(3)})`;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(140, 174, 210, ${(p.alpha * 1.25).toFixed(3)})`;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(p.alpha * 1.9).toFixed(3)})`;
+          ctx.fill();
+        } else {
+          // Copo de nieve suave con leve contorno frío para legibilidad sobre fondo blanco y oscuro
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.tint}, ${p.alpha.toFixed(3)})`;
+          ctx.fill();
+          ctx.lineWidth = 0.6;
+          ctx.strokeStyle = `rgba(15, 27, 45, 0.14)`;
+          ctx.stroke();
+        }
+      }
+      rafId = requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(rafId);
+      resize();
+      draw();
+    }, { passive: true });
+  }
+
   // --- Inicializar ---
   initConfigUI();
   renderFilters();
@@ -576,4 +679,5 @@
   renderDuo();
   renderBag();
   bindEvents();
+  initHolidaySnow();
 })();

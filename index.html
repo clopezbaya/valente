@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Valente Parfums — Perfumería Original en Cochabamba | Sellados &amp; Decants</title>
-  <meta name="description" content="Valente Parfums en Cochabamba: variedad de perfumes 100% originales en frasco sellado y decants de 5 ml y 10 ml. En stock Armaf Odyssey Mandarin Sky y Odyssey Aqua 200 ml." />
-  <meta name="theme-color" content="#1E1916" />
+  <meta name="description" content="Valente Parfums: variedad de perfumes 100% originales en frasco sellado y decants de 5 ml y 10 ml. Entregas en Cochabamba y envíos a nivel nacional (Bolivia)." />
+  <meta name="theme-color" content="#0F1B2D" />
 
   <!-- Open Graph (vista previa al compartir en WhatsApp, Instagram, Facebook) -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://clopezbaya.github.io/valente/" />
   <meta property="og:title" content="Valente Parfums — Perfumería Original" />
-  <meta property="og:description" content="Perfumes 100% originales sellados y decants de 5 ml y 10 ml en Cochabamba. Pedidos por WhatsApp." />
+  <meta property="og:description" content="Perfumes 100% originales sellados y decants de 5 ml y 10 ml. Entregas en Cochabamba y envíos a nivel nacional." />
   <meta property="og:image" content="https://clopezbaya.github.io/valente/assets/brand/og-valente.png" />
 
   <!-- Favicons -->
@@ -27,17 +27,20 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Nieve / pompas navideñas sutiles (desactivable en js/config.js -> holidaySnow: false) -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
   <!-- Barra de anuncio superior -->
   <div class="announcement-bar" id="announcementBar">
-    Perfumes 100% originales · Stock inmediato en Cochabamba · Más fragancias en camino
+    Perfumes 100% originales · Entregas en Cochabamba y envíos a nivel nacional
   </div>
 
   <!-- Navegación principal -->
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a href="#inicio" class="brand-link" aria-label="Valente Parfums - Inicio">
-        <img src="assets/brand/monograma-vp-espresso-oro.svg" alt="" class="brand-monogram" width="32" height="30" />
-        <img src="assets/brand/wordmark-espresso-oro.svg" alt="Valente Parfums" class="brand-wordmark" height="28" />
+        <img src="assets/brand/monograma-vp-marino-naranja.svg" alt="" class="brand-monogram" width="32" height="30" />
+        <img src="assets/brand/wordmark-marino-naranja.svg" alt="Valente Parfums" class="brand-wordmark" height="28" />
       </a>
 
       <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
@@ -83,8 +86,8 @@
             <a href="#decants" class="btn btn-outline">¿Cómo son los decants?</a>
           </div>
           <div class="hero-trust" aria-label="Garantías">
-            <span><i class="dot"></i>100% Originales</span>
             <span><i class="dot"></i>Entregas en Cochabamba</span>
+            <span><i class="dot"></i>Envíos a nivel nacional</span>
             <span><i class="dot"></i>Batch verificable</span>
           </div>
         </div>
@@ -92,7 +95,7 @@
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-frame">
             <div class="hero-frame-inner">
-              <img src="assets/brand/logo-marfil-oro.svg" alt="" class="hero-logo" />
+              <img src="assets/brand/logo-blanco-naranja.svg" alt="" class="hero-logo" />
               <div class="hero-divider"></div>
               <p class="hero-caption">Sellados &amp; Decants · 5 ml y 10 ml</p>
               <span class="hero-tag">Stock inmediato · Próximos ingresos</span>
@@ -213,13 +216,13 @@
         </div>
 
         <div class="about-band">
-          <img src="assets/brand/monograma-vp-espresso-oro.svg" alt="Monograma VP" class="about-monogram" width="64" height="60" />
+          <img src="assets/brand/monograma-vp-marino-naranja.svg" alt="Monograma VP" class="about-monogram" width="64" height="60" />
           <div>
             <p class="eyebrow">Sobre Valente Parfums</p>
             <h3>Curado por Christian &amp; María <span class="sig">· by C &amp; M</span></h3>
             <p>
-              Somos una tienda de perfumería original en Cochabamba. Trabajamos con variedad de fragancias árabes,
-              de diseñador y opciones por encargo, sumando nuevos ingresos continuamente. Atención directa, honesta y transparente.
+              Somos una tienda de perfumería original en Cochabamba con envíos a todo el país. Trabajamos con variedad
+              de fragancias árabes, de diseñador y opciones por encargo, sumando nuevos ingresos continuamente. Atención directa, honesta y transparente.
             </p>
           </div>
         </div>
@@ -256,8 +259,8 @@
             <p>Preparamos cada decant en atomizador de vidrio limpio, con buen ajuste de tapa y protección en la rosca para que viaje seguro.</p>
           </details>
           <details class="faq-item">
-            <summary>¿Hacen entregas personales o envíos?</summary>
-            <p id="faqDelivery">Realizamos entregas en Cochabamba, Bolivia y coordinamos envíos directamente por WhatsApp según tu zona.</p>
+            <summary>¿Hacen entregas personales o envíos a otros departamentos?</summary>
+            <p id="faqDelivery">Realizamos entregas personales en Cochabamba y envíos a nivel nacional a toda Bolivia. Coordinamos el método y costo directamente por WhatsApp.</p>
           </details>
         </div>
       </div>
@@ -268,7 +271,7 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <img src="assets/brand/logo-marfil-oro.svg" alt="Valente Parfums" class="footer-logo" />
+        <img src="assets/brand/logo-blanco-naranja.svg" alt="Valente Parfums" class="footer-logo" />
         <p>Perfumería original · Sellados &amp; decants de 5 ml y 10 ml.</p>
       </div>
 
@@ -285,7 +288,7 @@
         <h4>Contacto directo</h4>
         <a href="#" id="footerWhatsapp" target="_blank" rel="noopener">WhatsApp +591 74822704</a>
         <a href="#" id="footerInstagram" target="_blank" rel="noopener">Instagram</a>
-        <span class="footer-location" id="footerLocation">Cochabamba, Bolivia</span>
+        <span class="footer-location" id="footerLocation">Cochabamba · Envíos a nivel nacional</span>
       </div>
     </div>
 
