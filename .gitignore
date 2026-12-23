@@ -1,0 +1,4 @@
+# Assets locales de marca (avatares, marcas de agua, PNGs pesados) — no se suben a GitHub Pages
+branding/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,579 @@
+/**
+ * VALENTE PARFUMS — Lógica del catálogo y pedidos por WhatsApp
+ */
+(function () {
+  const cfg = window.VALENTE_CONFIG || {};
+  const perfumes = Array.isArray(window.VALENTE_PERFUMES) ? window.VALENTE_PERFUMES : [];
+
+  const STORAGE_KEY = "valente_parfums_bag_v2";
+  let bag = loadBag();
+  let selectedVariant = {}; // { perfumeId: variantId }
+  let selectedDuoId = cfg.duo && cfg.duo.variants && cfg.duo.variants[1]
+    ? cfg.duo.variants[1].id
+    : (cfg.duo && cfg.duo.variants && cfg.duo.variants[0] ? cfg.duo.variants[0].id : null);
+  let activeFilter = "all";
+
+  // Preseleccionar la presentación Decant 10 ml (o la primera disponible)
+  perfumes.forEach((p) => {
+    if (p.variants && p.variants.length) {
+      const def = p.variants.find((v) => v.id === "decant-10ml") || p.variants[0];
+      selectedVariant[p.id] = def.id;
+    }
+  });
+
+  // --- Utilidades ---
+  function formatPrice(amount) {
+    const val = Number(amount || 0).toLocaleString("es-BO", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+    const sym = cfg.currencySymbol || "Bs";
+    return cfg.currencyPosition === "prefix" ? `${sym} ${val}` : `${val} ${sym}`;
+  }
+
+  function waUrl(message) {
+    const phone = String(cfg.whatsappNumber || "").replace(/\D/g, "");
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  }
+
+  function loadBag() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveBag() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bag));
+    } catch {
+      // Sin almacenamiento disponible
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  let toastTimer = null;
+  function showToast(text) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  // --- Aplicar configuración general ---
+  function initConfigUI() {
+    const ann = document.getElementById("announcementBar");
+    if (ann && cfg.announcement) ann.textContent = cfg.announcement;
+
+    const footerWa = document.getElementById("footerWhatsapp");
+    const floatWa = document.getElementById("waFloatBtn");
+    const greeting = `Hola ${cfg.brandName || "Valente Parfums"}, quiero consultar por sus perfumes originales y decants.`;
+    if (footerWa) {
+      footerWa.href = waUrl(greeting);
+      const localDigits = String(cfg.whatsappNumber || "").replace(/^591/, "");
+      footerWa.textContent = `WhatsApp +591 ${localDigits}`;
+    }
+    if (floatWa) floatWa.href = waUrl(greeting);
+
+    const footerIg = document.getElementById("footerInstagram");
+    if (footerIg) {
+      if (cfg.instagramHandle) {
+        footerIg.href = `https://instagram.com/${cfg.instagramHandle.replace(/^@/, "")}`;
+        footerIg.textContent = `@${cfg.instagramHandle.replace(/^@/, "")}`;
+      } else {
+        footerIg.style.display = "none";
+      }
+    }
+
+    const locEl = document.getElementById("footerLocation");
+    if (locEl && cfg.location) locEl.textContent = cfg.location;
+
+    const faqDel = document.getElementById("faqDelivery");
+    if (faqDel && cfg.location) {
+      faqDel.textContent = `Realizamos entregas en ${cfg.location} y coordinamos envíos directamente por WhatsApp según tu zona.`;
+    }
+  }
+
+  // --- Render banda "Próximamente / Variedad" ---
+  function renderUpcoming() {
+    const band = document.getElementById("upcomingBand");
+    if (!band || !cfg.upcoming) return;
+    const u = cfg.upcoming;
+    const askMsg = `Hola ${cfg.brandName || "Valente Parfums"}, quiero consultar qué otras fragancias llegan próximamente o hacer un encargo.`;
+
+    band.innerHTML = `
+      <div>
+        <p class="eyebrow">${escapeHtml(u.eyebrow || "Próximamente")}</p>
+        <h3>${escapeHtml(u.title || "Más fragancias en camino")}</h3>
+        <p>${escapeHtml(u.description || "")}</p>
+        <div class="upcoming-tags">
+          ${(u.tags || []).map((t) => `<span class="upcoming-tag">${escapeHtml(t)}</span>`).join("")}
+        </div>
+      </div>
+      <a href="${waUrl(askMsg)}" target="_blank" rel="noopener" class="btn btn-outline">
+        Consultar / Encargar
+      </a>
+    `;
+  }
+
+  // --- Filtros (aparecen automáticamente si hay más de 2 perfumes) ---
+  function renderFilters() {
+    const bar = document.getElementById("filterBar");
+    if (!bar) return;
+    if (perfumes.length <= 2) {
+      bar.hidden = true;
+      return;
+    }
+    const cats = [{ id: "all", label: "Todos" }];
+    perfumes.forEach((p) => {
+      if (p.category && !cats.some((c) => c.id === p.category)) {
+        cats.push({ id: p.category, label: p.categoryLabel || p.category });
+      }
+    });
+    bar.hidden = false;
+    bar.innerHTML = cats
+      .map(
+        (c) =>
+          `<button type="button" class="filter-pill ${activeFilter === c.id ? "active" : ""}" data-filter="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`
+      )
+      .join("");
+    bar.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        renderFilters();
+        renderCatalog();
+      });
+    });
+  }
+
+  // --- Render del catálogo ---
+  function renderCatalog() {
+    const grid = document.getElementById("catalogGrid");
+    if (!grid) return;
+
+    const list =
+      activeFilter === "all"
+        ? perfumes
+        : perfumes.filter((p) => p.category === activeFilter);
+
+    grid.innerHTML = list
+      .map((p) => {
+        const currentVarId = selectedVariant[p.id] || p.variants[0].id;
+        const activeVar = p.variants.find((v) => v.id === currentVarId) || p.variants[0];
+
+        return `
+          <article class="product-card" data-id="${escapeHtml(p.id)}">
+            <div class="product-media">
+              <div class="product-fallback" style="background: ${p.theme?.gradient || "#1E1916"}">
+                <img src="assets/brand/monograma-vp-marfil-oro.svg" alt="" class="fallback-monogram" />
+                <span class="fallback-house">${escapeHtml(p.house)}</span>
+                <div class="fallback-name">${escapeHtml(p.name)}</div>
+                <span class="fallback-conc">${escapeHtml(p.concentration)}</span>
+              </div>
+              <img
+                src="${escapeHtml(p.image)}"
+                alt="${escapeHtml(p.house + " " + p.name)}"
+                class="product-photo"
+                loading="lazy"
+                onerror="this.style.display='none'"
+              />
+              <span class="media-badge">${escapeHtml(p.categoryLabel || p.theme?.badgeText || "Original")}</span>
+              ${
+                p.inStock
+                  ? `<span class="media-badge media-badge-stock"><i class="stock-dot"></i>${escapeHtml(p.stockLabel || "En stock")}</span>`
+                  : `<span class="media-badge media-badge-stock" style="color:var(--gold-dark);">Próximamente</span>`
+              }
+            </div>
+
+            <div class="product-body">
+              <div class="product-meta">
+                <span>${escapeHtml(p.house)} · ${escapeHtml(p.line || "")}</span>
+                <span class="conc">${escapeHtml(p.concentration)}</span>
+              </div>
+              <h3 class="product-title">${escapeHtml(p.name)}</h3>
+              <p class="product-desc">${escapeHtml(p.shortDesc)}</p>
+
+              <!-- Pirámide olfativa visible en cada tarjeta -->
+              <div class="notes-box" aria-label="Notas olfativas">
+                <div class="notes-row">
+                  <span class="notes-label">Salida</span>
+                  <span class="notes-val">${escapeHtml((p.notes?.top || []).join(", "))}</span>
+                </div>
+                <div class="notes-row">
+                  <span class="notes-label">Corazón</span>
+                  <span class="notes-val">${escapeHtml((p.notes?.heart || []).join(", "))}</span>
+                </div>
+                <div class="notes-row">
+                  <span class="notes-label">Fondo</span>
+                  <span class="notes-val">${escapeHtml((p.notes?.base || []).join(", "))}</span>
+                </div>
+              </div>
+
+              <div class="variant-selector" role="group" aria-label="Elegir presentación">
+                ${p.variants
+                  .map(
+                    (v) => `
+                    <button
+                      type="button"
+                      class="variant-btn ${v.id === activeVar.id ? "active" : ""}"
+                      data-product="${escapeHtml(p.id)}"
+                      data-variant="${escapeHtml(v.id)}"
+                    >
+                      <strong>${escapeHtml(v.shortLabel || v.label)}</strong>
+                      <span>${formatPrice(v.price)}</span>
+                    </button>`
+                  )
+                  .join("")}
+              </div>
+
+              <div class="price-row">
+                <div class="price-value">${formatPrice(activeVar.price)}</div>
+                <div class="price-note">${escapeHtml(activeVar.note || activeVar.label)}</div>
+              </div>
+
+              <div class="product-actions">
+                <button type="button" class="btn btn-primary" data-add="${escapeHtml(p.id)}">
+                  Agregar al pedido
+                </button>
+                <button type="button" class="btn btn-ghost" data-detail="${escapeHtml(p.id)}">
+                  Más detalles
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    // Eventos de selector de tamaño
+    grid.querySelectorAll(".variant-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedVariant[btn.dataset.product] = btn.dataset.variant;
+        renderCatalog();
+      });
+    });
+
+    // Eventos de agregar al pedido
+    grid.querySelectorAll("[data-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = perfumes.find((item) => item.id === btn.dataset.add);
+        if (!p) return;
+        const v = p.variants.find((item) => item.id === selectedVariant[p.id]) || p.variants[0];
+        addToBag({
+          key: `${p.id}__${v.id}`,
+          title: `${p.house} ${p.name}`,
+          variant: v.label,
+          price: Number(v.price),
+          qty: 1,
+        });
+      });
+    });
+
+    // Eventos de ver detalle / notas
+    grid.querySelectorAll("[data-detail]").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailModal(btn.dataset.detail));
+    });
+  }
+
+  // --- Sección Dúo Día & Noche ---
+  function renderDuo() {
+    const box = document.getElementById("duoContent");
+    if (!box || !cfg.duo || !cfg.duo.variants?.length) return;
+
+    const duo = cfg.duo;
+    const active = duo.variants.find((v) => v.id === selectedDuoId) || duo.variants[0];
+
+    box.innerHTML = `
+      <p class="eyebrow">Combo en stock</p>
+      <h2>${escapeHtml(duo.title)}</h2>
+      <p>${escapeHtml(duo.description)}</p>
+      <div class="duo-options">
+        ${duo.variants
+          .map(
+            (v) => `
+            <button type="button" class="duo-option ${v.id === active.id ? "active" : ""}" data-duo="${escapeHtml(v.id)}">
+              <div class="duo-opt-top">
+                <strong>${escapeHtml(v.label)}</strong>
+                ${v.badge ? `<span class="duo-badge">${escapeHtml(v.badge)}</span>` : ""}
+              </div>
+              <div class="duo-opt-price">
+                <span>${formatPrice(v.price)}</span>
+                ${v.comparePrice ? `<s>${formatPrice(v.comparePrice)}</s>` : ""}
+              </div>
+              <div class="duo-opt-detail">${escapeHtml(v.detail || "")}</div>
+            </button>`
+          )
+          .join("")}
+      </div>
+      <button type="button" class="btn btn-gold" id="addDuoBtn">
+        Agregar ${escapeHtml(duo.title)} (${escapeHtml(active.label)})
+      </button>
+    `;
+
+    box.querySelectorAll("[data-duo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDuoId = btn.dataset.duo;
+        renderDuo();
+      });
+    });
+
+    const addBtn = document.getElementById("addDuoBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        addToBag({
+          key: `duo__${active.id}`,
+          title: `${duo.title} (Aqua + Mandarin Sky)`,
+          variant: `Combo ${active.label}`,
+          price: Number(active.price),
+          qty: 1,
+        });
+      });
+    }
+  }
+
+  // --- Modal de detalle ---
+  function openDetailModal(productId) {
+    const p = perfumes.find((item) => item.id === productId);
+    const modal = document.getElementById("detailModal");
+    const body = document.getElementById("modalBody");
+    if (!p || !modal || !body) return;
+
+    const currentVar = p.variants.find((v) => v.id === selectedVariant[p.id]) || p.variants[0];
+
+    body.innerHTML = `
+      <p class="eyebrow">${escapeHtml(p.house)} · ${escapeHtml(p.line || "")}</p>
+      <h3 class="modal-title" id="modalTitle">${escapeHtml(p.name)}</h3>
+      <p class="modal-sub">${escapeHtml(p.concentration)} · ${escapeHtml(p.gender || "")}</p>
+      <p style="font-size:0.93rem;color:var(--espresso-soft);">${escapeHtml(p.shortDesc)}</p>
+
+      <div class="pyramid">
+        <div class="pyramid-row">
+          <strong>Notas de salida</strong>
+          <span>${escapeHtml((p.notes?.top || []).join(" · "))}</span>
+        </div>
+        <div class="pyramid-row">
+          <strong>Notas de corazón</strong>
+          <span>${escapeHtml((p.notes?.heart || []).join(" · "))}</span>
+        </div>
+        <div class="pyramid-row">
+          <strong>Notas de fondo</strong>
+          <span>${escapeHtml((p.notes?.base || []).join(" · "))}</span>
+        </div>
+      </div>
+
+      <div class="perf-meters">
+        <div>
+          <div class="meter-head"><strong>Fijación</strong><span>${escapeHtml(p.performance?.longevityLabel || "")}</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:${Number(p.performance?.longevity || 75)}%"></div></div>
+        </div>
+        <div>
+          <div class="meter-head"><strong>Estela</strong><span>${escapeHtml(p.performance?.projectionLabel || "")}</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:${Number(p.performance?.projection || 70)}%"></div></div>
+        </div>
+      </div>
+
+      <div class="modal-meta-grid">
+        <div><strong>Clima ideal</strong>${escapeHtml(p.season || "Versátil")}</div>
+        <div><strong>Ocasión</strong>${escapeHtml(p.occasion || "Todo uso")}</div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="modalAddBtn">
+        Agregar ${escapeHtml(currentVar.label)} — ${formatPrice(currentVar.price)}
+      </button>
+    `;
+
+    document.getElementById("modalAddBtn").addEventListener("click", () => {
+      addToBag({
+        key: `${p.id}__${currentVar.id}`,
+        title: `${p.house} ${p.name}`,
+        variant: currentVar.label,
+        price: Number(currentVar.price),
+        qty: 1,
+      });
+      closeModal();
+    });
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    const modal = document.getElementById("detailModal");
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  // --- Drawer de pedido (WhatsApp) ---
+  function addToBag(item) {
+    const existing = bag.find((i) => i.key === item.key);
+    if (existing) {
+      existing.qty += item.qty || 1;
+    } else {
+      bag.push(item);
+    }
+    saveBag();
+    renderBag();
+    showToast(`Agregado: ${item.title} (${item.variant})`);
+  }
+
+  function renderBag() {
+    const countEl = document.getElementById("bagCount");
+    const itemsEl = document.getElementById("bagItems");
+    const totalEl = document.getElementById("bagTotal");
+
+    const totalQty = bag.reduce((sum, i) => sum + i.qty, 0);
+    const totalPrice = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+    if (countEl) countEl.textContent = String(totalQty);
+    if (totalEl) totalEl.textContent = formatPrice(totalPrice);
+    if (!itemsEl) return;
+
+    if (!bag.length) {
+      itemsEl.innerHTML = `
+        <div class="bag-empty">
+          <strong>Tu pedido está vacío</strong>
+          Selecciona un frasco sellado o decant de 5 ml / 10 ml para armar tu mensaje por WhatsApp.
+        </div>
+      `;
+      return;
+    }
+
+    itemsEl.innerHTML = bag
+      .map(
+        (i, idx) => `
+        <div class="bag-item">
+          <div>
+            <div class="bag-item-title">${escapeHtml(i.title)}</div>
+            <div class="bag-item-variant">${escapeHtml(i.variant)}</div>
+            <div class="qty-controls">
+              <button type="button" data-qty="-1" data-idx="${idx}" aria-label="Quitar uno">−</button>
+              <span>${i.qty}</span>
+              <button type="button" data-qty="1" data-idx="${idx}" aria-label="Sumar uno">+</button>
+            </div>
+          </div>
+          <div>
+            <div class="bag-item-price">${formatPrice(i.price * i.qty)}</div>
+            <button type="button" class="remove-btn" data-remove="${idx}">Eliminar</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    itemsEl.querySelectorAll("[data-qty]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const delta = Number(btn.dataset.qty);
+        bag[idx].qty += delta;
+        if (bag[idx].qty <= 0) bag.splice(idx, 1);
+        saveBag();
+        renderBag();
+      });
+    });
+
+    itemsEl.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bag.splice(Number(btn.dataset.remove), 1);
+        saveBag();
+        renderBag();
+      });
+    });
+  }
+
+  function openBag() {
+    document.getElementById("bagBackdrop").hidden = false;
+    const drawer = document.getElementById("bagDrawer");
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeBag() {
+    document.getElementById("bagBackdrop").hidden = true;
+    const drawer = document.getElementById("bagDrawer");
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function sendWhatsappOrder() {
+    if (!bag.length) {
+      showToast("Agrega al menos un perfume o decant primero.");
+      return;
+    }
+    const nameInput = document.getElementById("customerName");
+    const customer = nameInput ? nameInput.value.trim() : "";
+    const totalPrice = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+    const lines = [
+      `Hola ${cfg.brandName || "Valente Parfums"}`,
+      customer ? `Soy ${customer}. Me gustaría hacer este pedido:` : "Me gustaría hacer este pedido:",
+      "",
+      ...bag.map((i) => `• ${i.qty}× ${i.title} — ${i.variant} (${formatPrice(i.price * i.qty)})`),
+      "",
+      `Total estimado: ${formatPrice(totalPrice)}`,
+      cfg.location ? `Ciudad: ${cfg.location}` : "",
+      "",
+      "¿Me confirman disponibilidad, pago y entrega?",
+    ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== ""));
+
+    window.open(waUrl(lines.join("\n")), "_blank", "noopener");
+  }
+
+  // --- Eventos globales ---
+  function bindEvents() {
+    document.getElementById("openBagBtn")?.addEventListener("click", openBag);
+    document.getElementById("closeBagBtn")?.addEventListener("click", closeBag);
+    document.getElementById("bagBackdrop")?.addEventListener("click", closeBag);
+    document.getElementById("sendWhatsappBtn")?.addEventListener("click", sendWhatsappOrder);
+
+    document.getElementById("closeModalBtn")?.addEventListener("click", closeModal);
+    document.getElementById("detailModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        closeBag();
+      }
+    });
+
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+    menuToggle?.addEventListener("click", () => {
+      const isOpen = mainNav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+    mainNav?.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        mainNav.classList.remove("open");
+        menuToggle?.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const header = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => {
+      if (header) header.classList.toggle("scrolled", window.scrollY > 18);
+    }, { passive: true });
+  }
+
+  // --- Inicializar ---
+  initConfigUI();
+  renderFilters();
+  renderCatalog();
+  renderUpcoming();
+  renderDuo();
+  renderBag();
+  bindEvents();
+})();

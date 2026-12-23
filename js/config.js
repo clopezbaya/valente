@@ -1,0 +1,54 @@
+/**
+ * CONFIGURACIÓN GENERAL DE VALENTE PARFUMS
+ * -----------------------------------------
+ * Edita únicamente este archivo para actualizar tu WhatsApp, ciudad, moneda o redes.
+ */
+window.VALENTE_CONFIG = {
+  brandName: "Valente Parfums",
+  signature: "by C & M",
+  // Número de WhatsApp en formato internacional, SOLO dígitos (Bolivia: +591).
+  whatsappNumber: "59174822704",
+  // Moneda visible en precios
+  currencySymbol: "Bs",
+  // Posición: "prefix" -> "Bs 430" | "suffix" -> "430 Bs"
+  currencyPosition: "suffix",
+  // Ciudad y país para entregas / envíos
+  location: "Cochabamba, Bolivia",
+  // Usuario de Instagram sin @ (déjalo vacío "" si aún no lo creas)
+  instagramHandle: "valenteparfums",
+  // Texto del banner superior
+  announcement: "Perfumes 100% originales · Stock inmediato en Cochabamba · Más fragancias en camino",
+  // Líneas próximas a ingresar
+  upcoming: {
+    eyebrow: "Variedad en crecimiento",
+    title: "Próximamente más fragancias",
+    description:
+      "Trabajamos con variedad de perfumes originales árabes, de diseñador y decants. Mientras llegan nuestros próximos ingresos a Cochabamba, estas son nuestras dos referencias disponibles para entrega inmediata.",
+    tags: ["Perfumería árabe", "Diseñador", "Nicho", "Sellados & Decants", "Pedidos por encargo"],
+  },
+  // Dúo Día & Noche (puedes bajar estos precios cuando quieras ofrecer descuento combo)
+  duo: {
+    title: "Dúo Día & Noche",
+    subtitle: "Odyssey Aqua para el día + Odyssey Mandarin Sky para la noche",
+    description:
+      "Lleva ambas fragancias disponibles hoy en formato decant: fresca y limpia para el día o calor, y dulce-especiada para tarde, noche y salidas.",
+    variants: [
+      {
+        id: "duo-5ml",
+        label: "2 × 5 ml",
+        detail: "≈ 120–150 atomizaciones totales",
+        price: 80,
+        comparePrice: null,
+        badge: "Entrega inmediata",
+      },
+      {
+        id: "duo-10ml",
+        label: "2 × 10 ml",
+        detail: "≈ 240–300 atomizaciones totales",
+        price: 140,
+        comparePrice: null,
+        badge: "Más pedido",
+      },
+    ],
+  },
+};
