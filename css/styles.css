@@ -789,9 +789,36 @@ button {
 
 .product-actions {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
+  gap: 9px;
   margin-top: auto;
+}
+
+.product-actions-sub {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.btn-duo-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+}
+
+.btn-duo-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--white);
+}
+
+.duo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.modal-actions {
+  display: grid;
+  gap: 10px;
 }
 
 /* ---------- Banda Próximamente ---------- */
@@ -880,32 +907,51 @@ button {
   flex: 1;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-md);
-  padding: 20px;
+  overflow: hidden;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #EFF3F8;
 }
 
-.duo-aqua {
-  background: linear-gradient(155deg, #0AA67C 0%, #096B5E 55%, #0B2D2B 100%);
+.duo-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transition: transform 480ms ease;
 }
 
-.duo-mandarin {
-  background: linear-gradient(155deg, #F08024 0%, #24B2E3 56%, #0D3A5C 100%);
+.duo-orb:hover .duo-photo {
+  transform: scale(1.04);
 }
 
-.duo-orb span {
-  font-size: 0.68rem;
+.duo-orb-label {
+  position: relative;
+  z-index: 2;
+  padding: 28px 16px 14px;
+  background: linear-gradient(to top, rgba(9, 18, 31, 0.88) 0%, rgba(9, 18, 31, 0.50) 58%, transparent 100%);
+  color: var(--white);
+}
+
+.duo-orb-label span {
+  display: block;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.86;
+  color: #FB923C;
+  margin-bottom: 2px;
 }
 
-.duo-orb strong {
+.duo-orb-label strong {
+  display: block;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.18rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -1783,8 +1829,12 @@ button {
     padding: 28px 20px;
   }
 
-  .product-actions {
+  .product-actions-sub {
     grid-template-columns: 1fr;
+  }
+
+  .duo-actions .btn {
+    width: 100%;
   }
 
   .upcoming-band {

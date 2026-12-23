@@ -243,12 +243,22 @@
               </div>
 
               <div class="product-actions">
-                <button type="button" class="btn btn-primary" data-add="${escapeHtml(p.id)}">
-                  Agregar al pedido
-                </button>
-                <button type="button" class="btn btn-ghost" data-detail="${escapeHtml(p.id)}">
-                  Más detalles
-                </button>
+                <a
+                  href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${activeVar.label} (${formatPrice(activeVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-primary"
+                >
+                  Pedir por WhatsApp
+                </a>
+                <div class="product-actions-sub">
+                  <button type="button" class="btn btn-ghost" data-add="${escapeHtml(p.id)}">
+                    + Agregar al pedido
+                  </button>
+                  <button type="button" class="btn btn-ghost" data-detail="${escapeHtml(p.id)}">
+                    Más detalles
+                  </button>
+                </div>
               </div>
             </div>
           </article>
@@ -316,9 +326,19 @@
           )
           .join("")}
       </div>
-      <button type="button" class="btn btn-accent" id="addDuoBtn">
-        Agregar ${escapeHtml(duo.title)} (${escapeHtml(active.label)})
-      </button>
+      <div class="duo-actions">
+        <a
+          href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir el combo:\n• ${duo.title} (Odyssey Aqua + Mandarin Sky) — ${active.label} (${formatPrice(active.price)}${active.comparePrice ? `, antes ${formatPrice(active.comparePrice)}` : ""})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-accent"
+        >
+          Pedir por WhatsApp (${formatPrice(active.price)})
+        </a>
+        <button type="button" class="btn btn-duo-outline" id="addDuoBtn">
+          + Agregar al pedido
+        </button>
+      </div>
     `;
 
     box.querySelectorAll("[data-duo]").forEach((btn) => {
@@ -388,9 +408,19 @@
         <div><strong>Ocasión</strong>${escapeHtml(p.occasion || "Todo uso")}</div>
       </div>
 
-      <button type="button" class="btn btn-primary btn-full" id="modalAddBtn">
-        Agregar ${escapeHtml(currentVar.label)} — ${formatPrice(currentVar.price)}
-      </button>
+      <div class="modal-actions">
+        <a
+          href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${currentVar.label} (${formatPrice(currentVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-primary btn-full"
+        >
+          Pedir por WhatsApp — ${formatPrice(currentVar.price)}
+        </a>
+        <button type="button" class="btn btn-outline btn-full" id="modalAddBtn">
+          + Agregar al pedido (${escapeHtml(currentVar.label)})
+        </button>
+      </div>
     `;
 
     document.getElementById("modalAddBtn").addEventListener("click", () => {
