@@ -1,10 +1,10 @@
 /**
- * CONFIGURACIÓN GENERAL DE VALENTE PARFUMS
+ * CONFIGURACIÓN GENERAL DE VENTIA PARFUMS
  * -----------------------------------------
  * Edita únicamente este archivo para actualizar tu WhatsApp, ciudad, moneda o redes.
  */
-window.VALENTE_CONFIG = {
-  brandName: "Valente Parfums",
+window.VENTIA_CONFIG = {
+  brandName: "Ventia Parfums",
   signature: "by C & M",
   // Número de WhatsApp en formato internacional, SOLO dígitos (Bolivia: +591).
   whatsappNumber: "59174822704",
@@ -17,7 +17,7 @@ window.VALENTE_CONFIG = {
   // Activa o desactiva la nieve/pompas navideñas de fondo (cambia a false después de fiestas)
   holidaySnow: true,
   // Usuario de Instagram sin @ (déjalo vacío "" si aún no lo creas)
-  instagramHandle: "valenteparfums",
+  instagramHandle: "ventiaparfums",
   // Texto del banner superior
   announcement: "Perfumes 100% originales · Entregas en Cochabamba y envíos a nivel nacional",
   // Líneas próximas a ingresar

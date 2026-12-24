@@ -1,11 +1,11 @@
 /**
- * VALENTE PARFUMS — Lógica del catálogo y pedidos por WhatsApp
+ * VENTIA PARFUMS — Lógica del catálogo y pedidos por WhatsApp
  */
 (function () {
-  const cfg = window.VALENTE_CONFIG || {};
-  const perfumes = Array.isArray(window.VALENTE_PERFUMES) ? window.VALENTE_PERFUMES : [];
+  const cfg = window.VENTIA_CONFIG || {};
+  const perfumes = Array.isArray(window.VENTIA_PERFUMES) ? window.VENTIA_PERFUMES : [];
 
-  const STORAGE_KEY = "valente_parfums_bag_v2";
+  const STORAGE_KEY = "ventia_parfums_bag_v1";
   let bag = loadBag();
   let selectedVariant = {}; // { perfumeId: variantId }
   let selectedDuoId = cfg.duo && cfg.duo.variants && cfg.duo.variants[1]
@@ -80,7 +80,7 @@
     const floatWa = document.getElementById("waFloatBtn");
     const annWa = document.getElementById("announcementWa");
     const navWa = document.getElementById("navContactWa");
-    const greeting = `Hola ${cfg.brandName || "Valente Parfums"}, quiero consultar por sus perfumes originales y decants.`;
+    const greeting = `Hola ${cfg.brandName || "Ventia Parfums"}, quiero consultar por sus perfumes originales y decants.`;
     const waLink = waUrl(greeting);
     if (footerWa) {
       footerWa.href = waLink;
@@ -115,7 +115,7 @@
     const band = document.getElementById("upcomingBand");
     if (!band || !cfg.upcoming) return;
     const u = cfg.upcoming;
-    const askMsg = `Hola ${cfg.brandName || "Valente Parfums"}, quiero consultar qué otras fragancias llegan próximamente o hacer un encargo.`;
+    const askMsg = `Hola ${cfg.brandName || "Ventia Parfums"}, quiero consultar qué otras fragancias llegan próximamente o hacer un encargo.`;
 
     band.innerHTML = `
       <div>
@@ -249,7 +249,7 @@
 
               <div class="product-actions">
                 <a
-                  href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${activeVar.label} (${formatPrice(activeVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+                  href="${waUrl(`Hola ${cfg.brandName || "Ventia Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${activeVar.label} (${formatPrice(activeVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
                   target="_blank"
                   rel="noopener"
                   class="btn btn-primary"
@@ -333,7 +333,7 @@
       </div>
       <div class="duo-actions">
         <a
-          href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir el combo:\n• ${duo.title} (Odyssey Aqua + Mandarin Sky) — ${active.label} (${formatPrice(active.price)}${active.comparePrice ? `, antes ${formatPrice(active.comparePrice)}` : ""})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+          href="${waUrl(`Hola ${cfg.brandName || "Ventia Parfums"}, quiero pedir el combo:\n• ${duo.title} (Odyssey Aqua + Mandarin Sky) — ${active.label} (${formatPrice(active.price)}${active.comparePrice ? `, antes ${formatPrice(active.comparePrice)}` : ""})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
           target="_blank"
           rel="noopener"
           class="btn btn-accent"
@@ -415,7 +415,7 @@
 
       <div class="modal-actions">
         <a
-          href="${waUrl(`Hola ${cfg.brandName || "Valente Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${currentVar.label} (${formatPrice(currentVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
+          href="${waUrl(`Hola ${cfg.brandName || "Ventia Parfums"}, quiero pedir:\n• 1× ${p.house} ${p.name} — ${currentVar.label} (${formatPrice(currentVar.price)})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
           target="_blank"
           rel="noopener"
           class="btn btn-primary btn-full"
@@ -551,7 +551,7 @@
     const totalPrice = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
 
     const lines = [
-      `Hola ${cfg.brandName || "Valente Parfums"}`,
+      `Hola ${cfg.brandName || "Ventia Parfums"}`,
       customer ? `Soy ${customer}. Me gustaría hacer este pedido:` : "Me gustaría hacer este pedido:",
       "",
       ...bag.map((i) => `• ${i.qty}× ${i.title} — ${i.variant} (${formatPrice(i.price * i.qty)})`),

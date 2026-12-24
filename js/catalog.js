@@ -1,10 +1,10 @@
 /**
- * CATÁLOGO DE PERFUMES — VALENTE PARFUMS
+ * CATÁLOGO DE PERFUMES — VENTIA PARFUMS
  * ---------------------------------------
  * Para agregar un nuevo perfume en el futuro, solo copia uno de los bloques
  * y cambia sus datos, notas, precios y ruta de imagen.
  */
-window.VALENTE_PERFUMES = [
+window.VENTIA_PERFUMES = [
   {
     id: "armaf-odyssey-mandarin-sky",
     house: "Armaf",
