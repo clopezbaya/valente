@@ -195,18 +195,109 @@ button {
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   flex-shrink: 0;
 }
 
 .brand-monogram {
-  height: 34px;
+  height: 38px;
   width: auto;
+  display: block;
 }
 
-.brand-wordmark {
-  height: 27px;
-  width: auto;
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--navy);
+  margin-right: -0.2em;
+}
+
+.brand-sub {
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.44em;
+  color: var(--accent);
+  margin-top: 4px;
+  margin-right: -0.44em;
+}
+
+/* Lockup vertical HD (Hero & Footer) */
+.logo-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1;
+}
+
+.logo-lockup-hero {
+  margin-bottom: 24px;
+}
+
+.hero-monogram {
+  width: 118px;
+  height: auto;
+  margin-bottom: 18px;
+}
+
+.logo-lockup-hero .lockup-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 2.3rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--white);
+  margin-right: -0.22em;
+}
+
+.logo-lockup-hero .lockup-sub {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.48em;
+  color: var(--accent);
+  margin-top: 9px;
+  margin-right: -0.48em;
+}
+
+.logo-lockup-footer {
+  align-items: center;
+  text-align: center;
+  width: fit-content;
+  margin-bottom: 16px;
+}
+
+.footer-monogram {
+  width: 68px;
+  height: auto;
+  margin: 0 auto 10px;
+}
+
+.logo-lockup-footer .lockup-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--white);
+  margin-right: -0.2em;
+}
+
+.logo-lockup-footer .lockup-sub {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  color: #FB923C;
+  margin-top: 6px;
+  margin-right: -0.42em;
 }
 
 .main-nav {
@@ -1915,12 +2006,20 @@ button {
     padding: 60px 0;
   }
 
-  .brand-wordmark {
-    height: 22px;
+  .brand-name {
+    font-size: 1.02rem;
+    letter-spacing: 0.17em;
+    margin-right: -0.17em;
+  }
+
+  .brand-sub {
+    font-size: 0.48rem;
+    letter-spacing: 0.36em;
+    margin-right: -0.36em;
   }
 
   .brand-monogram {
-    height: 28px;
+    height: 32px;
   }
 
   .duo-options,
