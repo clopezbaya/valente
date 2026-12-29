@@ -1839,6 +1839,99 @@ button {
   line-height: 1.4;
 }
 
+.wa-chooser-backdrop {
+  z-index: 90;
+}
+
+.wa-chooser-dialog {
+  max-width: 420px;
+}
+
+.wa-chooser-sub {
+  font-size: 0.9rem;
+  color: var(--navy-soft);
+  margin: 8px 0 18px;
+}
+
+.wa-chooser-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wa-chooser-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(37, 211, 102, 0.45);
+  background: var(--bg);
+  color: var(--navy);
+  text-decoration: none;
+  transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.wa-chooser-card:hover {
+  background: #25D366;
+  border-color: #25D366;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.30);
+}
+
+.wa-chooser-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition), color var(--transition);
+}
+
+.wa-chooser-card:hover .wa-chooser-icon {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.wa-chooser-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.wa-chooser-meta span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.wa-chooser-meta strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.wa-chooser-card:hover .wa-chooser-meta span {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.wa-chooser-arrow {
+  margin-left: auto;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #16A34A;
+}
+
+.wa-chooser-card:hover .wa-chooser-arrow {
+  color: #FFFFFF;
+}
+
 /* ---------- Toast & WhatsApp flotante ---------- */
 .toast {
   position: fixed;

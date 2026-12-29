@@ -36,6 +36,36 @@
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   }
 
+  function openWaChooser(message) {
+    const modal = document.getElementById("waChooserModal");
+    const line1 = document.getElementById("waChooserLine1");
+    const line2 = document.getElementById("waChooserLine2");
+    const p1 = String(cfg.whatsappNumber || "59160750161").replace(/\D/g, "");
+    const p2 = String(cfg.whatsappSecondary || "").replace(/\D/g, "");
+    if (!modal || !line1 || !p2) {
+      window.open(waUrl(message, p1), "_blank", "noopener");
+      return;
+    }
+    line1.href = waUrl(message, p1);
+    const l1Strong = line1.querySelector("strong");
+    if (l1Strong) l1Strong.textContent = `+591 ${p1.replace(/^591/, "")}`;
+    if (line2) {
+      line2.href = waUrl(message, p2);
+      const l2Strong = line2.querySelector("strong");
+      if (l2Strong) l2Strong.textContent = `+591 ${p2.replace(/^591/, "")}`;
+    }
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeWaChooser() {
+    const modal = document.getElementById("waChooserModal");
+    if (modal) modal.hidden = true;
+    const detailOpen = document.getElementById("detailModal") && !document.getElementById("detailModal").hidden;
+    const bagOpen = document.getElementById("bagDrawer") && document.getElementById("bagDrawer").classList.contains("open");
+    if (!detailOpen && !bagOpen) document.body.style.overflow = "";
+  }
+
   function loadBag() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -622,8 +652,38 @@
       if (e.target.id === "detailModal") closeModal();
     });
 
+    // Interceptar cualquier enlace wa.me dinámico para permitir elegir entre ambas líneas
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a");
+      if (!link) return;
+      // Permitir clic directo en enlaces ya dentro del menú flotante, modal selector o footer
+      if (link.closest("#waMenu") || link.closest("#waChooserModal") || link.id === "footerWhatsapp" || link.id === "footerWhatsapp2") {
+        if (link.closest("#waChooserModal")) closeWaChooser();
+        return;
+      }
+      const href = link.getAttribute("href") || "";
+      if (href.startsWith("https://wa.me/") || link.id === "announcementWa" || link.id === "navContactWa") {
+        e.preventDefault();
+        let msg = `Hola ${cfg.brandName || "Ventia Parfums"}, quiero consultar por sus perfumes originales y decants.`;
+        try {
+          const parsed = new URL(href, window.location.href);
+          const q = parsed.searchParams.get("text");
+          if (q) msg = q;
+        } catch {
+          // Mantener saludo por defecto
+        }
+        openWaChooser(msg);
+      }
+    });
+
+    document.getElementById("closeWaChooserBtn")?.addEventListener("click", closeWaChooser);
+    document.getElementById("waChooserModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "waChooserModal") closeWaChooser();
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeWaChooser();
         closeModal();
         closeBag();
         if (waMenu) {

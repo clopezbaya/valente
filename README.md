@@ -2,7 +2,7 @@
 
 Tienda estática de perfumería 100% original en Cochabamba, Bolivia — frascos sellados y decants de 5 ml y 10 ml con entregas en Cochabamba, envíos a nivel nacional y pedidos directos por WhatsApp.
 
-Sitio en línea (GitHub Pages): **https://clopezbaya.github.io/valente/** *(si renombras el repo a `ventia`, actualiza `og:url` y `og:image` en `index.html`)*
+Sitio en línea (Cloudflare Pages): **https://ventiaparfums.pages.dev/**
 
 ## Editar catálogo o datos
 
