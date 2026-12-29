@@ -31,8 +31,8 @@
     return cfg.currencyPosition === "prefix" ? `${sym} ${val}` : `${val} ${sym}`;
   }
 
-  function waUrl(message) {
-    const phone = String(cfg.whatsappNumber || "").replace(/\D/g, "");
+  function waUrl(message, customPhone) {
+    const phone = String(customPhone || cfg.whatsappNumber || "").replace(/\D/g, "");
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   }
 
@@ -77,17 +77,46 @@
     if (annText && cfg.announcement) annText.textContent = cfg.announcement;
 
     const footerWa = document.getElementById("footerWhatsapp");
-    const floatWa = document.getElementById("waFloatBtn");
+    const footerWa2 = document.getElementById("footerWhatsapp2");
+    const waMenuLine1 = document.getElementById("waMenuLine1");
+    const waMenuLine2 = document.getElementById("waMenuLine2");
+    const sendBtn1 = document.getElementById("sendWhatsappBtn");
+    const sendBtn2 = document.getElementById("sendWhatsappBtn2");
     const annWa = document.getElementById("announcementWa");
     const navWa = document.getElementById("navContactWa");
     const greeting = `Hola ${cfg.brandName || "Ventia Parfums"}, quiero consultar por sus perfumes originales y decants.`;
-    const waLink = waUrl(greeting);
+    const primaryPhone = String(cfg.whatsappNumber || "").replace(/\D/g, "");
+    const secondaryPhone = String(cfg.whatsappSecondary || "").replace(/\D/g, "");
+    const waLink = waUrl(greeting, primaryPhone);
+    const waLink2 = secondaryPhone ? waUrl(greeting, secondaryPhone) : "";
     if (footerWa) {
       footerWa.href = waLink;
-      const localDigits = String(cfg.whatsappNumber || "").replace(/^591/, "");
-      footerWa.textContent = `WhatsApp +591 ${localDigits}`;
+      footerWa.textContent = `WhatsApp +591 ${primaryPhone.replace(/^591/, "")}`;
     }
-    if (floatWa) floatWa.href = waLink;
+    if (footerWa2) {
+      if (secondaryPhone) {
+        footerWa2.href = waLink2;
+        footerWa2.textContent = `WhatsApp +591 ${secondaryPhone.replace(/^591/, "")}`;
+      } else {
+        footerWa2.style.display = "none";
+      }
+    }
+    if (waMenuLine1) waMenuLine1.href = waLink;
+    if (waMenuLine2) {
+      if (secondaryPhone) {
+        waMenuLine2.href = waLink2;
+      } else {
+        waMenuLine2.style.display = "none";
+      }
+    }
+    if (sendBtn1 && primaryPhone) sendBtn1.textContent = `Enviar por WhatsApp (+591 ${primaryPhone.replace(/^591/, "")})`;
+    if (sendBtn2) {
+      if (secondaryPhone) {
+        sendBtn2.textContent = `O enviar al +591 ${secondaryPhone.replace(/^591/, "")}`;
+      } else {
+        sendBtn2.style.display = "none";
+      }
+    }
     if (annWa) annWa.href = waLink;
     if (navWa) navWa.href = waLink;
 
@@ -541,7 +570,7 @@
     document.body.style.overflow = "";
   }
 
-  function sendWhatsappOrder() {
+  function sendWhatsappOrder(customPhone) {
     if (!bag.length) {
       showToast("Agrega al menos un perfume o decant primero.");
       return;
@@ -562,7 +591,7 @@
       "¿Me confirman disponibilidad, pago y entrega?",
     ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== ""));
 
-    window.open(waUrl(lines.join("\n")), "_blank", "noopener");
+    window.open(waUrl(lines.join("\n"), customPhone), "_blank", "noopener");
   }
 
   // --- Eventos globales ---
@@ -570,7 +599,23 @@
     document.getElementById("openBagBtn")?.addEventListener("click", openBag);
     document.getElementById("closeBagBtn")?.addEventListener("click", closeBag);
     document.getElementById("bagBackdrop")?.addEventListener("click", closeBag);
-    document.getElementById("sendWhatsappBtn")?.addEventListener("click", sendWhatsappOrder);
+    document.getElementById("sendWhatsappBtn")?.addEventListener("click", () => sendWhatsappOrder(cfg.whatsappNumber));
+    document.getElementById("sendWhatsappBtn2")?.addEventListener("click", () => sendWhatsappOrder(cfg.whatsappSecondary));
+
+    const waFloat = document.getElementById("waFloatBtn");
+    const waMenu = document.getElementById("waMenu");
+    waFloat?.addEventListener("click", () => {
+      if (!waMenu) return;
+      const isHidden = waMenu.hidden;
+      waMenu.hidden = !isHidden;
+      waFloat.setAttribute("aria-expanded", String(isHidden));
+    });
+    document.addEventListener("click", (e) => {
+      if (waMenu && !waMenu.hidden && !e.target.closest("#waWidget")) {
+        waMenu.hidden = true;
+        waFloat?.setAttribute("aria-expanded", "false");
+      }
+    });
 
     document.getElementById("closeModalBtn")?.addEventListener("click", closeModal);
     document.getElementById("detailModal")?.addEventListener("click", (e) => {
@@ -581,6 +626,10 @@
       if (e.key === "Escape") {
         closeModal();
         closeBag();
+        if (waMenu) {
+          waMenu.hidden = true;
+          waFloat?.setAttribute("aria-expanded", "false");
+        }
       }
     });
 

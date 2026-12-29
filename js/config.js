@@ -6,8 +6,10 @@
 window.VENTIA_CONFIG = {
   brandName: "Ventia Parfums",
   signature: "by C & M",
-  // Número de WhatsApp en formato internacional, SOLO dígitos (Bolivia: +591).
+  // Números de WhatsApp en formato internacional, SOLO dígitos (Bolivia: +591).
   whatsappNumber: "59160750161",
+  whatsappSecondary: "59160740621",
+  whatsappNumbers: ["59160750161", "59160740621"],
   // Moneda visible en precios
   currencySymbol: "Bs",
   // Posición: "prefix" -> "Bs 430" | "suffix" -> "430 Bs"
