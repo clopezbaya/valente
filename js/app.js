@@ -8,9 +8,9 @@
   const STORAGE_KEY = "ventia_parfums_bag_v1";
   let bag = loadBag();
   let selectedVariant = {}; // { perfumeId: variantId }
-  let selectedDuoId = cfg.duo && cfg.duo.variants && cfg.duo.variants[1]
-    ? cfg.duo.variants[1].id
-    : (cfg.duo && cfg.duo.variants && cfg.duo.variants[0] ? cfg.duo.variants[0].id : null);
+  let selectedDuoId = "duo-10ml";
+  let duoPick1 = perfumes.find((p) => p.id === "armaf-odyssey-aqua")?.id || (perfumes[0]?.id || "");
+  let duoPick2 = perfumes.find((p) => p.id === "armaf-odyssey-mandarin-sky")?.id || (perfumes[1]?.id || perfumes[0]?.id || "");
   let activeFilter = "all";
 
   // Preseleccionar la presentación Decant 10 ml (o la primera disponible)
@@ -360,43 +360,80 @@
     });
   }
 
-  // --- Sección Dúo Día & Noche ---
+  // --- Sección Arma tu Combo (dinámico con todo el catálogo) ---
+  function getVariantPrice(p, varId) {
+    const v = p?.variants?.find((item) => item.id === varId);
+    return v ? Number(v.price) : 0;
+  }
+
   function renderDuo() {
     const box = document.getElementById("duoContent");
-    if (!box || !cfg.duo || !cfg.duo.variants?.length) return;
+    if (!box || !perfumes.length) return;
 
-    const duo = cfg.duo;
-    const active = duo.variants.find((v) => v.id === selectedDuoId) || duo.variants[0];
+    const p1 = perfumes.find((p) => p.id === duoPick1) || perfumes[0];
+    const p2 = perfumes.find((p) => p.id === duoPick2) || perfumes[1] || perfumes[0];
+
+    const img1 = document.getElementById("duoImg1");
+    const img2 = document.getElementById("duoImg2");
+    const tag1 = document.getElementById("duoTag1");
+    const tag2 = document.getElementById("duoTag2");
+    const name1 = document.getElementById("duoName1");
+    const name2 = document.getElementById("duoName2");
+    if (img1) { img1.src = p1.image; img1.alt = `${p1.house} ${p1.name}`; }
+    if (img2) { img2.src = p2.image; img2.alt = `${p2.house} ${p2.name}`; }
+    if (tag1) tag1.textContent = p1.categoryLabel || "Opción 1";
+    if (tag2) tag2.textContent = p2.categoryLabel || "Opción 2";
+    if (name1) name1.textContent = p1.name;
+    if (name2) name2.textContent = p2.name;
+
+    const sum5 = getVariantPrice(p1, "decant-5ml") + getVariantPrice(p2, "decant-5ml");
+    const sum10 = getVariantPrice(p1, "decant-10ml") + getVariantPrice(p2, "decant-10ml");
+    const duoOpts = [
+      { id: "duo-5ml", label: "2 × 5 ml", detail: "≈ 120–150 atomizaciones totales", comparePrice: sum5, price: Math.max(0, sum5 - 5), badge: "Ahorra 5 Bs" },
+      { id: "duo-10ml", label: "2 × 10 ml", detail: "≈ 240–300 atomizaciones totales", comparePrice: sum10, price: Math.max(0, sum10 - 10), badge: "Ahorra 10 Bs" },
+    ];
+    const active = duoOpts.find((v) => v.id === selectedDuoId) || duoOpts[1];
+    const optsHtml = (selId) =>
+      perfumes
+        .map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === selId ? "selected" : ""}>${escapeHtml(p.house + " " + p.name)}</option>`)
+        .join("");
+
+    const waText = `Hola ${cfg.brandName || "Ventia Parfums"}, quiero pedir mi combo:\n• ${p1.house} ${p1.name} + ${p2.house} ${p2.name} — ${active.label}\nSubtotal: ${formatPrice(active.comparePrice)}\nDescuento combo: −${formatPrice(active.comparePrice - active.price)}\nTotal: ${formatPrice(active.price)}\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`;
 
     box.innerHTML = `
-      <p class="eyebrow">Combo en stock</p>
-      <h2>${escapeHtml(duo.title)}</h2>
-      <p>${escapeHtml(duo.description)}</p>
+      <p class="eyebrow">Combo personalizable · ${perfumes.length} aromas</p>
+      <h2>Arma tu Combo</h2>
+      <p>Elige <strong>cualquier 2 perfumes</strong> del catálogo en formato decant. Llevando <strong>2 de 10 ml te descontamos 10 Bs automáticamente</strong> en el total.</p>
+      <div class="duo-pickers">
+        <div class="duo-picker">
+          <label for="duoSelect1">Perfume 1</label>
+          <select id="duoSelect1" class="duo-select">${optsHtml(p1.id)}</select>
+        </div>
+        <div class="duo-picker">
+          <label for="duoSelect2">Perfume 2</label>
+          <select id="duoSelect2" class="duo-select">${optsHtml(p2.id)}</select>
+        </div>
+      </div>
       <div class="duo-options">
-        ${duo.variants
+        ${duoOpts
           .map(
             (v) => `
             <button type="button" class="duo-option ${v.id === active.id ? "active" : ""}" data-duo="${escapeHtml(v.id)}">
               <div class="duo-opt-top">
                 <strong>${escapeHtml(v.label)}</strong>
-                ${v.badge ? `<span class="duo-badge">${escapeHtml(v.badge)}</span>` : ""}
+                <span class="duo-badge">${escapeHtml(v.badge)}</span>
               </div>
               <div class="duo-opt-price">
                 <span>${formatPrice(v.price)}</span>
-                ${v.comparePrice ? `<s>${formatPrice(v.comparePrice)}</s>` : ""}
+                <s>${formatPrice(v.comparePrice)}</s>
               </div>
-              <div class="duo-opt-detail">${escapeHtml(v.detail || "")}</div>
+              <div class="duo-opt-detail">${escapeHtml(v.detail)}</div>
             </button>`
           )
           .join("")}
       </div>
       <div class="duo-actions">
-        <a
-          href="${waUrl(`Hola ${cfg.brandName || "Ventia Parfums"}, quiero pedir el combo:\n• ${duo.title} (Odyssey Aqua + Mandarin Sky) — ${active.label} (${formatPrice(active.price)}${active.comparePrice ? `, antes ${formatPrice(active.comparePrice)}` : ""})\n\nEntrega/envío: (Cochabamba o envío nacional — indicar ciudad)\n¿Me confirman disponibilidad, pago y entrega?`)}"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-accent"
-        >
+        <a href="${waUrl(waText)}" target="_blank" rel="noopener" class="btn btn-accent">
           Pedir por WhatsApp (${formatPrice(active.price)})
         </a>
         <button type="button" class="btn btn-duo-outline" id="addDuoBtn">
@@ -405,6 +442,14 @@
       </div>
     `;
 
+    box.querySelector("#duoSelect1")?.addEventListener("change", (e) => {
+      duoPick1 = e.target.value;
+      renderDuo();
+    });
+    box.querySelector("#duoSelect2")?.addEventListener("change", (e) => {
+      duoPick2 = e.target.value;
+      renderDuo();
+    });
     box.querySelectorAll("[data-duo]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedDuoId = btn.dataset.duo;
@@ -412,18 +457,22 @@
       });
     });
 
-    const addBtn = document.getElementById("addDuoBtn");
-    if (addBtn) {
-      addBtn.addEventListener("click", () => {
+    box.querySelector("#addDuoBtn")?.addEventListener("click", () => {
+      if (active.id === "duo-10ml") {
+        // Agregar ambos decants de 10 ml individuales para que calcBagTotals() aplique -10 Bs automáticamente
+        addToBag({ key: `${p1.id}__decant-10ml`, title: `${p1.house} ${p1.name}`, variant: "Decant 10 ml", price: getVariantPrice(p1, "decant-10ml"), qty: 1 });
+        addToBag({ key: `${p2.id}__decant-10ml`, title: `${p2.house} ${p2.name}`, variant: "Decant 10 ml", price: getVariantPrice(p2, "decant-10ml"), qty: 1 });
+        showToast(`Combo 2×10 ml agregado (−10 Bs aplicado)`);
+      } else {
         addToBag({
-          key: `duo__${active.id}`,
-          title: `${duo.title} (Aqua + Mandarin Sky)`,
-          variant: `Combo ${active.label}`,
-          price: Number(active.price),
+          key: `combo5__${p1.id}__${p2.id}`,
+          title: `Combo ${p1.name} + ${p2.name}`,
+          variant: "Combo 2 × 5 ml (−5 Bs)",
+          price: active.price,
           qty: 1,
         });
-      });
-    }
+      }
+    });
   }
 
   // --- Modal de detalle ---
@@ -686,6 +735,48 @@
     document.getElementById("detailModal")?.addEventListener("click", (e) => {
       if (e.target.id === "detailModal") closeModal();
     });
+
+    // Popup promo 2×10 ml (−10 Bs)
+    const promoModal = document.getElementById("promoModal");
+    const openPromo = () => {
+      if (!promoModal) return;
+      promoModal.hidden = false;
+      document.body.style.overflow = "hidden";
+    };
+    const closePromo = () => {
+      if (!promoModal) return;
+      promoModal.hidden = true;
+      const detailOpen = document.getElementById("detailModal") && !document.getElementById("detailModal").hidden;
+      const waOpen = document.getElementById("waChooserModal") && !document.getElementById("waChooserModal").hidden;
+      const bagOpen = document.getElementById("bagDrawer") && document.getElementById("bagDrawer").classList.contains("open");
+      if (!detailOpen && !waOpen && !bagOpen) document.body.style.overflow = "";
+    };
+    document.getElementById("openPromoBtn")?.addEventListener("click", openPromo);
+    document.getElementById("closePromoBtn")?.addEventListener("click", closePromo);
+    document.getElementById("promoGoComboBtn")?.addEventListener("click", closePromo);
+    document.getElementById("promoGoCatalogBtn")?.addEventListener("click", closePromo);
+    promoModal?.addEventListener("click", (e) => {
+      if (e.target.id === "promoModal") closePromo();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && promoModal && !promoModal.hidden) closePromo();
+    });
+    try {
+      if (promoModal && !sessionStorage.getItem("ventia_promo_seen_v1")) {
+        setTimeout(() => {
+          const anyOpen =
+            (document.getElementById("detailModal") && !document.getElementById("detailModal").hidden) ||
+            (document.getElementById("waChooserModal") && !document.getElementById("waChooserModal").hidden) ||
+            (document.getElementById("bagDrawer") && document.getElementById("bagDrawer").classList.contains("open"));
+          if (!anyOpen) {
+            openPromo();
+            sessionStorage.setItem("ventia_promo_seen_v1", "1");
+          }
+        }, 850);
+      }
+    } catch {
+      // Sin sessionStorage
+    }
 
     // Interceptar cualquier enlace wa.me dinámico para permitir elegir entre ambas líneas
     document.addEventListener("click", (e) => {
