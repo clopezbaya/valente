@@ -509,6 +509,23 @@
   }
 
   // --- Drawer de pedido (WhatsApp) ---
+  function calcBagTotals() {
+    const subtotal = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const decant10Qty = bag.reduce(
+      (sum, i) => sum + (String(i.key || "").endsWith("__decant-10ml") ? i.qty : 0),
+      0
+    );
+    const pairCount = Math.floor(decant10Qty / 2);
+    const discount = pairCount * 10;
+    return {
+      subtotal,
+      decant10Qty,
+      pairCount,
+      discount,
+      total: Math.max(0, subtotal - discount),
+    };
+  }
+
   function addToBag(item) {
     const existing = bag.find((i) => i.key === item.key);
     if (existing) {
@@ -527,21 +544,33 @@
     const totalEl = document.getElementById("bagTotal");
 
     const totalQty = bag.reduce((sum, i) => sum + i.qty, 0);
-    const totalPrice = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const totals = calcBagTotals();
 
     if (countEl) countEl.textContent = String(totalQty);
-    if (totalEl) totalEl.textContent = formatPrice(totalPrice);
+    if (totalEl) totalEl.textContent = formatPrice(totals.total);
     if (!itemsEl) return;
 
     if (!bag.length) {
       itemsEl.innerHTML = `
         <div class="bag-empty">
           <strong>Tu pedido está vacío</strong>
-          Selecciona un frasco sellado o decant de 5 ml / 10 ml para armar tu mensaje por WhatsApp.
+          Selecciona un frasco sellado o decant de 5 ml / 10 ml para armar tu mensaje por WhatsApp.<br />
+          <small style="display:block;margin-top:8px;color:#EA580C;font-weight:600;">Promo: −10 Bs llevando 2 decants de 10 ml de cualquier aroma.</small>
         </div>
       `;
       return;
     }
+
+    const promoHtml = totals.discount > 0
+      ? `<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:600;">
+          <span>Descuento combo 2×10 ml (${totals.pairCount})</span>
+          <span>−${formatPrice(totals.discount)}</span>
+        </div>`
+      : (totals.decant10Qty % 2 === 1
+          ? `<div style="margin-top:12px;padding:9px 12px;border-radius:10px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;font-size:0.8rem;font-weight:600;">
+              Agrega 1 decant más de 10 ml y obtén −10 Bs en tu total.
+            </div>`
+          : "");
 
     itemsEl.innerHTML = bag
       .map(
@@ -562,7 +591,7 @@
           </div>
         </div>`
       )
-      .join("");
+      .join("") + promoHtml;
 
     itemsEl.querySelectorAll("[data-qty]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -607,7 +636,7 @@
     }
     const nameInput = document.getElementById("customerName");
     const customer = nameInput ? nameInput.value.trim() : "";
-    const totalPrice = bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const totals = calcBagTotals();
 
     const lines = [
       `Hola ${cfg.brandName || "Ventia Parfums"}`,
@@ -615,7 +644,13 @@
       "",
       ...bag.map((i) => `• ${i.qty}× ${i.title} — ${i.variant} (${formatPrice(i.price * i.qty)})`),
       "",
-      `Total estimado: ${formatPrice(totalPrice)}`,
+      ...(totals.discount > 0
+        ? [
+            `Subtotal: ${formatPrice(totals.subtotal)}`,
+            `Descuento combo 2×10 ml (${totals.pairCount}): −${formatPrice(totals.discount)}`,
+          ]
+        : []),
+      `Total estimado: ${formatPrice(totals.total)}`,
       "Entrega/envío: (Cochabamba o envío nacional — indicar ciudad)",
       "",
       "¿Me confirman disponibilidad, pago y entrega?",

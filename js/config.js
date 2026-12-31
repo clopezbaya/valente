@@ -21,13 +21,13 @@ window.VENTIA_CONFIG = {
   // Usuario de Instagram sin @ (déjalo vacío "" si aún no lo creas)
   instagramHandle: "ventiaparfums",
   // Texto del banner superior
-  announcement: "Perfumes 100% originales · Entregas en Cochabamba y envíos a nivel nacional",
+  announcement: "Perfumes 100% originales · −10 Bs llevando 2 decants de 10 ml · Envíos a toda Bolivia",
   // Líneas próximas a ingresar
   upcoming: {
     eyebrow: "Variedad en crecimiento",
     title: "Próximamente más fragancias",
     description:
-      "Trabajamos con variedad de perfumes originales árabes, de diseñador y decants. Mientras llegan nuestros próximos ingresos con entrega en Cochabamba y envíos a todo el país, estas dos referencias están listas para envío inmediato.",
+      "Trabajamos con variedad de perfumes originales árabes, de diseñador y decants. Todas las referencias del catálogo están listas para entrega en Cochabamba y envíos a todo el país, y también traemos pedidos por encargo.",
     tags: ["Perfumería árabe", "Diseñador", "Nicho", "Sellados & Decants", "Pedidos por encargo"],
   },
   // Dúo Día & Noche (puedes bajar estos precios cuando quieras ofrecer descuento combo)
@@ -49,9 +49,9 @@ window.VENTIA_CONFIG = {
         id: "duo-10ml",
         label: "2 × 10 ml",
         detail: "≈ 240–300 atomizaciones totales",
-        price: 145,
+        price: 140,
         comparePrice: 150,
-        badge: "Ahorra 5 Bs",
+        badge: "Ahorra 10 Bs",
       },
     ],
   },

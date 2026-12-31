@@ -662,9 +662,9 @@ button {
 /* ---------- Catálogo ---------- */
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 30px;
-  max-width: 980px;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 26px;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
