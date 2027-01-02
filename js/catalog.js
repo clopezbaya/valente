@@ -17,6 +17,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino / Unisex",
     season: "Templado · Fresco · Noche",
     occasion: "Salidas, citas, eventos y tarde-noche",
+    usage: {
+      time: "Tarde & Noche",
+      occasions: ["Citas", "Casual", "Fiestas"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Cítrico dulce adictivo de mandarina y caramelo; imán de cumplidos.",
+    },
     shortDesc:
       "Apertura cítrica y especiada de mandarina que evoluciona hacia un corazón cálido y adictivo de caramelo y haba tonka.",
     image: "assets/perfumes/mandarin-sky.jpg",
@@ -77,6 +84,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino / Unisex",
     season: "Calor · Primavera · Verano",
     occasion: "Uso diario, oficina, gimnasio y salidas casuales",
+    usage: {
+      time: "Día & Calor",
+      occasions: ["Diario", "Oficina", "Casual"],
+      sport: true,
+      sportLabel: "Sí deporte",
+      highlight: "Frescura acuática con menta de larga duración en frasco de 200 ml.",
+    },
     shortDesc:
       "Frescura acuática y aromática de pomelo, naranja y menta sobre una base limpia y duradera de ambroxan, ciprés y pachulí.",
     image: "assets/perfumes/odyssey-aqua.jpg",
@@ -137,6 +151,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino / Unisex",
     season: "Fresco · Noche · Fiesta",
     occasion: "Discoteca, salidas nocturnas y eventos especiales",
+    usage: {
+      time: "Noche",
+      occasions: ["Fiestas", "Eventos", "Citas"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Extrait 2026 con pitahaya, coñac y toffee; altísima duración (10–12+ h).",
+    },
     shortDesc:
       "Lanzamiento intenso con pitahaya y coñac sobre un corazón adictivo de toffee, gamuza y cardamomo con fondo amaderado.",
     image: "assets/perfumes/afnan-9pm-night-out.jpg",
@@ -197,6 +218,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino / Unisex",
     season: "Calor · Primavera · Verano",
     occasion: "Uso diario, universidad, oficina y salidas casuales",
+    usage: {
+      time: "Día & Versátil",
+      occasions: ["Diario", "Casual", "Calor"],
+      sport: true,
+      sportLabel: "Sí deporte",
+      highlight: "Manzana helada y acorde marino con estela potente y cumplidos seguros.",
+    },
     shortDesc:
       "Frescura helada y frutal de manzana congelada, limón italiano y ciruela sobre un fondo acuático, ámbar y almizclado.",
     image: "assets/perfumes/hawas-ice.jpg",
@@ -257,6 +285,13 @@ window.VENTIA_PERFUMES = [
     gender: "Unisex",
     season: "Fresco · Frío · Otoño · Invierno",
     occasion: "Citas, cenas, noches especiales y eventos",
+    usage: {
+      time: "Tarde & Noche",
+      occasions: ["Citas", "Eventos", "Frío"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Canela, praliné y café arábigo tostado con duración bestial (10–12 h).",
+    },
     shortDesc:
       "Cálida y especiada con canela, praliné y un distintivo toque de café arábigo tostado sobre vainilla, tonka y benjuí.",
     image: "assets/perfumes/khamrah-qahwa.jpg",
@@ -317,6 +352,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino / Unisex",
     season: "Templado · Frío · Noche",
     occasion: "Fiestas, citas, salidas nocturnas y reuniones",
+    usage: {
+      time: "Noche",
+      occasions: ["Fiestas", "Citas", "Salidas"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Clásico ganador nocturno de manzana, canela y vainilla envolvente.",
+    },
     shortDesc:
       "Un clásico nocturno: manzana dulce, canela y lavanda silvestre con un secado irresistible de vainilla, ámbar y haba tonka.",
     image: "assets/perfumes/afnan-9pm.jpg",
@@ -377,6 +419,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino",
     season: "Todo el año · Día · Templado",
     occasion: "Oficina, citas casuales y uso versátil diario",
+    usage: {
+      time: "Día & Noche",
+      occasions: ["Oficina", "Diario", "Casual"],
+      sport: "soft",
+      sportLabel: "Gym suave",
+      highlight: "El más versátil de la línea: limpio, elegante y fácil de usar todo el año.",
+    },
     shortDesc:
       "Versatilidad elegante con salida fresca de menta, pimienta rosa y cardamomo, piña acuática y un cierre suave de cedro y vainilla.",
     image: "assets/perfumes/odyssey-homme-white.jpg",
@@ -437,6 +486,13 @@ window.VENTIA_PERFUMES = [
     gender: "Masculino",
     season: "Templado · Fresco · Noche",
     occasion: "Citas, oficina elegante, tarde-noche y eventos",
+    usage: {
+      time: "Tarde & Noche",
+      occasions: ["Citas", "Oficina", "Eventos"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Vainilla ambarada, iris y cuero muy elegante a precio súper accesible.",
+    },
     shortDesc:
       "Aromático y ambarado con vainilla, iris empolvado y especias orientales sobre un fondo masculino de cuero y sándalo.",
     image: "assets/perfumes/odyssey-homme.jpg",
@@ -497,6 +553,13 @@ window.VENTIA_PERFUMES = [
     gender: "Femenino / Unisex dulce",
     season: "Todo el año · Día & Tarde",
     occasion: "Salidas, citas, uso diario y amantes de lo frutal-dulce",
+    usage: {
+      time: "Día & Tarde",
+      occasions: ["Casual", "Citas", "Diario"],
+      sport: false,
+      sportLabel: "No deporte",
+      highlight: "Femenino y goloso: fresa, durazno y caramelo cremoso muy llamativo.",
+    },
     shortDesc:
       "Frutal, golosa y femenina: fresa, frambuesa y durazno con un corazón cremoso de caramelo, maracuyá y jazmín.",
     image: "assets/perfumes/odyssey-candee.jpg",

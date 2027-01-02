@@ -268,6 +268,16 @@
               <h3 class="product-title">${escapeHtml(p.name)}</h3>
               <p class="product-desc">${escapeHtml(p.shortDesc)}</p>
 
+              ${
+                p.usage
+                  ? `<div class="usage-chips" aria-label="Uso recomendado">
+                      <span class="usage-chip usage-time">${escapeHtml(p.usage.time)}</span>
+                      ${(p.usage.occasions || []).map((o) => `<span class="usage-chip">${escapeHtml(o)}</span>`).join("")}
+                      <span class="usage-chip ${p.usage.sport === true ? "usage-sport-yes" : (p.usage.sport === "soft" ? "usage-sport-soft" : "usage-sport-no")}">${escapeHtml(p.usage.sportLabel || (p.usage.sport ? "Sí deporte" : "No deporte"))}</span>
+                    </div>`
+                  : ""
+              }
+
               <!-- Pirámide olfativa visible en cada tarjeta -->
               <div class="notes-box" aria-label="Notas olfativas">
                 <div class="notes-row">
@@ -517,9 +527,12 @@
       </div>
 
       <div class="modal-meta-grid">
+        <div><strong>Momento ideal</strong>${escapeHtml(p.usage?.time || p.categoryLabel || "Versátil")}</div>
         <div><strong>Clima ideal</strong>${escapeHtml(p.season || "Versátil")}</div>
         <div><strong>Ocasión</strong>${escapeHtml(p.occasion || "Todo uso")}</div>
+        <div><strong>Deporte / Gym</strong>${escapeHtml(p.usage?.sport === true ? "Sí, ideal para entrenar" : (p.usage?.sport === "soft" ? "Moderado (gym suave / aire libre)" : "No recomendado (mejor salidas o clima fresco)"))}</div>
       </div>
+      ${p.usage?.highlight ? `<p class="modal-highlight"><strong>Destaca por:</strong> ${escapeHtml(p.usage.highlight)}</p>` : ""}
 
       <div class="modal-actions">
         <a

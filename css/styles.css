@@ -2393,3 +2393,57 @@ button {
     padding: 32px 20px 22px;
   }
 }
+
+/* ---------- Chips de uso recomendado (Día/Noche/Ocasión/Deporte) ---------- */
+.usage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.usage-chip {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+  line-height: 1.25;
+}
+
+.usage-time {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.usage-sport-yes {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #A7F3D0;
+}
+
+.usage-sport-soft {
+  background: #EFF6FF;
+  color: #1E40AF;
+  border-color: #BFDBFE;
+}
+
+.usage-sport-no {
+  background: #FFF7ED;
+  color: #9A3412;
+  border-color: #FED7AA;
+}
+
+.modal-highlight {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #7C2D12;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
